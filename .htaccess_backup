@@ -1,0 +1,93 @@
+#AuthUserFile "C:/xampp/htdocs/sales/.htpasswd"
+Header set Cache-Control "no-cache, private"
+RewriteEngine On
+RewriteCond %{ENV:REDIRECT_STATUS} =200
+RewriteRule ^ - [L]
+
+RewriteRule (.*xhtml.*)	$1 [L]
+RewriteRule (.*HMAC-SHA1.*)		$1 [L]
+RewriteRule (.*HMAC-MD5.*)		$1 [L]
+RewriteRule (.*transactionval.php.*)	$1 [QSA,L]
+RewriteRule action	index.php [L]
+RewriteRule \/?admin/?$	index.php?op=adminlogin [L]
+RewriteRule \/?commercial/?$	index.php?op=adminlogin [L]
+RewriteRule \/?chef/?$	index.php?op=cheflogin [L]
+RewriteRule \/?espacetanitoss/?$	index.php?op=espacetanitoss [L]
+
+RewriteRule \/?production/?$	index.php?op=uniteproduction [L]
+RewriteRule accueil.html index.php [L]
+RewriteRule enregistrer.html_erremail index.php?op=home&action=register&err=email&url=enregistrer.html [L]
+RewriteRule enregistrer.html	index.php?op=home&action=register&url=enregistrer.html [L]
+RewriteRule infocompte_s.html	index.php?op=clients&action=editaccount&saved=1 [L]
+RewriteRule infocompte.html		index.php?op=clients&action=editaccount [L]
+RewriteRule produits_favorits.html	index.php?op=clients&action=favorites [L]
+RewriteRule compte.html-as	index.php?op=clients&action=clienthome&anouncesaved=1 [L]
+RewriteRule compte.html	index.php?op=clients&action=clienthome [L]
+RewriteRule editer_annonce_(.*).html index.php?op=anounces&action=edit&id=$1 [L]
+RewriteRule ajouter_annonce.html	index.php?op=anounces&action=edit [L]
+RewriteRule login.html_err	index.php?op=home&action=login&err=1 [L]
+RewriteRule login.html index.php?op=home&action=login [L]
+RewriteRule panier.html	index.php?op=browse&action=cart [QSA,L]
+RewriteRule commander.html index.php?op=order&action=passorder [L]
+RewriteRule confirmation.html index.php?op=order&action=confirmation [L]
+RewriteRule cartebancaire.html index.php?op=order&action=cb [L]
+RewriteRule cartebancaire1.html index.php?op=order&action=cb1 [L]
+RewriteRule paypal.html	index.php?op=order&action=paypal [L]
+RewriteRule cheque.html	index.php?op=order&action=cheque [L]
+RewriteRule logout.html	index.php?op=home&action=logout [L]
+RewriteRule merci.html	index.php?op=home&action=merci [L]
+RewriteRule factures.html	index.php?op=clients&action=bills [L]
+RewriteRule livraisons.html	index.php?op=clients&action=viewtransports [L]
+RewriteRule envoyer_a_un_ami_(.*).html_(.*) index.php?op=browse&action=sendtofriend&id=$1&color=$2 [L]
+RewriteRule envoyer_a_un_ami_(.*).html index.php?op=browse&action=sendtofriend&id=$1 [L]
+RewriteRule email_envoye.html	index.php?op=pages&action=mailsent [L]
+RewriteRule email_annonce_(.*).html 	index.php?op=anounces&action=email&id=$1 [L]
+RewriteRule tesannonces.html	index.php?op=anounces&action=useranounces [L]
+RewriteRule annonce_(.*).html	index.php?op=anounces&action=view&id=$1&url=annonces.html [L]
+RewriteRule annonces_(.*).html_(.*)	index.php?op=anounces&action=listing&category=$1&page=$2&url=annonces.html [QSA,L]
+RewriteRule annonces.html_(.*)	index.php?op=anounces&action=listing&page=$1&url=annonces.html [QSA,L]
+RewriteRule annonces_(.*).html	index.php?op=anounces&action=listing&category=$1&url=annonces.html [QSA,L]
+RewriteRule annonces.html	index.php?op=anounces&action=listing [QSA,L]
+RewriteRule quisommesnous.html	index.php?op=pages&url=quisommesnous.html [L]
+RewriteRule cgv.html	index.php?op=pages&url=cgv.html [L]
+RewriteRule mentions_legales.html	index.php?op=pages&url=mentions_legales.html [L]
+RewriteRule credits.html	index.php?op=pages&page=credits&url=credits.html [L]
+RewriteRule plan.html	index.php?op=pages&page=plan&url=plan.html [L]
+RewriteRule plandesite.html	index.php?op=pages&action=plandesite&url=plandesite.html [L]
+RewriteRule contact.html	index.php?op=pages&action=contact&url=contact.html [L]
+RewriteRule motdepasseoublie.html index.php?op=home&action=password_recovery&url=motdepasseoublie.html[QSA,L]
+
+RewriteRule recherche_avancee.html index.php?op=browse&action=advanced_search&url=recherche_avancee.html [QSA,l]
+
+
+RewriteRule (recherche.html)-([0-9]+) index.php?op=browse&action=search&url=$1&per_page=$3&page=$2("derby=$4  [QSA,L]
+RewriteRule (recherche.html)-(.*) index.php?op=browse&action=search&url=$1&per_page=$2&page=$3("derby=$4  [QSA,L]
+RewriteRule (recherche.html)-([0-9]+) index.php?op=browse&action=search&url=$1&per_page=$2("derby=$4 [QSA,L]
+RewriteRule (recherche.html) index.php?op=browse&action=search("derby=$4 [QSA,L]
+
+RewriteRule retour_paiement.html index.php?op=pages&page=retour_paiement&url=retour_paiement.html [L]
+RewriteRule retour_paiement_annul.html index.php?op=order&action=cancel&url=retour_paiement_annul.html [QSA,L]
+RewriteRule commande_annule.html index.php?op=pages&page=commande_annule&url=commande_annule.html [L]
+RewriteRule parrainage.html index.php?op=clients&action=parenting&url=parrainage.html [L]
+RewriteRule service.html index.php?op=clients&action=sav [L]
+
+
+
+RewriteRule (privileges.html)-([0-9]+) index.php?op=browse&action=privilege&url=$1&per_page=$3&page=$2("dby=$4  [QSA,L]
+RewriteRule (privileges.html)-(.*) index.php?op=browse&action=privilege&url=$1&per_page=$2&page=$3("dby=$4  [QSA,L]
+RewriteRule (privileges.html)-([0-9]+) index.php?op=browse&action=privilege&url=$1&per_page=$2("dby=$4 [QSA,L]
+
+
+
+
+RewriteRule aide.html index.php?op=pages&page=aide&url=aide [L]
+RewriteRule promotions.html index.php?op=browse&action=promotions("dby=$4&url=promotions.html [QSA,L]
+
+RewriteRule utilisercodeavantage-(.*).html index.php?op=browse&action=discountcode_product&code=$1 [QSA,L]
+RewriteCond %{QUERY_STRING} ^$
+RewriteRule ^\/?$	index.php?url=accueil.html [L]
+RewriteRule (.*\.html)-(.*)_(.*)	index.php?op=browse&action=loadfromurl&url=$1&page=$2("derby=$3 [QSA,L]
+RewriteRule (.*\.html)_(.*)	index.php?op=browse&action=loadfromurl&url=$1("derby=$2 [QSA,L]
+RewriteRule (.*\.html)-(.*)	index.php?op=browse&action=loadfromurl&url=$1&page=$2 [QSA,L]
+RewriteRule (.*\.html)	index.php?op=browse&action=loadfromurl&url=$1 [QSA,L]
+AddHandler application/x-httpd-php74 .php .php5 .php4 .php3

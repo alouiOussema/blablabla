@@ -1,0 +1,354 @@
+<?php
+	/**
+	 * This controller is responsible for managing clients in the admin
+	 *
+	 */
+	class ManageprojetsrefusController extends BaseController
+	{
+		var $default_op="listing";//default method that will be called if no parameter was specified
+		var $mastertemplate = 'adminindexonchef.tpl';//mastertemplate used
+		
+		/**
+		 * Class Contructor
+		 * @param string $op - what action will be executed
+		 */
+		function ManageprojetsrefusController($op) 
+		{
+			parent::BaseController($op);
+		}
+		
+		/**
+		 * common operations for all actions of the controller should be put here (it is called automaticaly)
+		 */
+		function defaults()
+		{
+		     usingController("MenuController");
+			$chefmenu = new MenuController("chefmenu");
+			$this->setMasterVar("chefmenu", $chefmenu->chefmenu());
+			$bienvenuechef = new MenuController("bienvenuechef");
+			$this->setMasterVar("bienvenuechef", $bienvenuechef->dispatch());
+		}
+		
+		/**
+		 * List the clients
+		 */
+		function listing() 
+		{
+			usingModel("Projet");
+			usingClass("Grid");
+			usingClass("HTML");
+			$projet = new Projet();
+			$grid = new Grid($projet);
+			$grid->setFields(array(
+			        "Réf"=>"id",
+					"Date affectation"=>"date_affectation",
+					"Date de modification"=>"date_modification",
+					"Date Debut"=>"date_debut", 
+					"Date Fin"=>"date_fin",
+					"commentaire"=>"commentaire",
+					"rendezvou"=>"identite",
+					
+			));
+		   $grid->addCondition('chef="'.$_SESSION['chefid'].'"');
+		   $grid->addCondition('projets.statut="2"');
+			$grid->setDelegate("getListChef");
+			$grid->addColumn("Accepter", Dispatcher::getPageUrl("manageprojetsrefus", "action=accepter&return=".$this->control->getBase64return()), "Accepter", "images/tick.gif");
+			$grid->setEmptyMessage("Aucun projetsà afficher");
+			$grid->surpressAdd();
+	
+			$view = new View();
+		    $view->assign("list", $grid->compile());
+			$view->assign("date", HTML::generateDateSelector("date", unformatdate($rendezvou->dateadded)));
+			$view->assign("dateselectorjs", HTML::generateDateSelectorJS());
+			return $view->getString();
+		}
+		
+		
+		
+		
+			function accepter() 
+		{
+			usingModel("Projet");
+			$projet = new Projet();
+			$projet->get($this->control->getRequest("id"));
+			$projet->statut=1;
+			$projet->save();
+			Redirect(base64_decode($this->control->getRequest("return")));
+		}
+		
+		function refuser() 
+		{
+			usingModel("Projet");
+			$projet = new Projet();
+			$projet->get($this->control->getRequest("id"));
+			$projet->statut=2;
+			$projet->save();
+			Redirect(base64_decode($this->control->getRequest("return")));
+		}
+		
+		function delete() 
+		{
+			usingModel("Rendezvou");
+			$rendezvou = new Rendezvou();
+		
+			$rendezvou->delete($this->control->getRequest("id"));
+			
+			if($_GET['commercial_id'])
+			Dispatcher::sendTo("manageproducts", "action=listrend&id&id=".$_GET['commercial_id']);
+			else
+			Dispatcher::sendTo1("managesettings", "action=listrend");
+			
+		}
+		
+		
+		function pause() 
+		{
+			usingModel("Product");
+		
+			usingModel("Category");			
+			$product = new Product();
+			
+			$products = $product->getArray();
+				
+			foreach ($products as $id=>$prod)
+			{  
+			
+			$product = new Product();
+			$product->get($prod['id']);
+			$x="enpause_".$prod['id'];
+			if($this->control->getRequest($x))
+			{
+			$product->statut=0;
+			$product->save();
+			}			
+			}	
+		   		
+		    $view = new View();
+			Dispatcher::sendTo("manageproducts");
+		}
+		/**
+		 * add / edit a user
+		 */
+		
+		
+		
+		/**
+		 * Process the editing
+		 *
+		 */
+		 
+		 
+		  function view() 
+		{
+		
+		$_SESSION['id_membre']=$this->control->getRequest("id");
+		
+	       usingModel("Rendezvou");
+			usingClass("HTML");
+			
+			
+			
+			
+			
+		
+			
+		$rendezvou = new Rendezvou();
+			//$rendezvous = $rendezvou->getArray();
+			
+			$rendezvou->get($this->control->getRequest("id"));	
+		
+			//var_dump($rendezvou);exit;
+			
+			$view = new View();
+			
+			$view->assign("rendezvous", $rendezvou);
+				
+			$view->assign("editor", HTML::generateTinyMCE());
+			$view->assign("updateur4", Dispatcher::getPageUrl("managesettings", "action=ajaxedit"));
+			$view->assign("date", HTML::generateDateSelector("date", unformatdate($rendezvou->date)));
+			$view->assign("dateselectorjs", HTML::generateDateSelectorJS());
+			$view->assign("updateur5", Dispatcher::getPageUrl("managesettings", "action=ajaxedit1"));
+			 $view->assign("updateur_product", Dispatcher::getPageUrl("managesettings", "action=addproduct"));
+			 return $view->getString();
+		}
+		
+		
+		
+		
+		 function edit() 
+		{
+		
+		
+		
+		$this->setMasterTemplate("adminindexoncommerc.tpl");
+		
+		$_SESSION['id_rendevou']=$this->control->getRequest("id");
+		
+	       usingModel("Rendezvou");
+			usingClass("HTML");
+			
+			
+			
+			
+			
+		
+			
+		$rendezvou = new Rendezvou();
+			//$rendezvous = $rendezvou->getArray();
+			
+			$rendezvou->get($this->control->getRequest("id"));	
+			
+			//var_dump($rendezvou);exit;
+	if(isset($_SESSION['id_membre']))
+		{
+		$idcommercial=$_SESSION['id_membre'];
+		}
+		else
+		{
+			$idcommercial=$this->control->getRequest("commercial_id");
+			
+		}
+		
+			
+			$view = new View();
+			
+			$view->assign("rendezvous", $rendezvou);
+			$view->assign("commercial_id", $idcommercial);	
+			
+			$view->assign("editor", HTML::generateTinyMCE());
+			$view->assign("updateur4", Dispatcher::getPageUrl("managesettings", "action=ajaxedit"));
+			$view->assign("date", HTML::generateDateSelector("date", unformatdate($rendezvou->dateadded?$rendezvou->dateadded:date("Y-m-d"))));
+			$view->assign("dateselectorjs", HTML::generateDateSelectorJS());
+			$view->assign("updateur5", Dispatcher::getPageUrl("managesettings", "action=ajaxedit1"));
+			 $view->assign("updateur_product", Dispatcher::getPageUrl("managesettings", "action=addproduct"));
+			 return $view->getString();
+		}
+		
+	
+
+		function ajaxedit()
+		{
+			usingModel("Admin");
+			$admin = new Admin();
+			$admin->username=$this->control->getRequest("username");
+			
+			if(!$this->control->getRequest("identite"))
+			{
+				die("Vous devez donner l'identité de la société   ");
+			}
+			
+			else if(!$this->control->getRequest("but_visit"))
+			{
+				die("Vous devez donner le but du visit");
+			}
+			
+			else
+			{
+			
+			die((string)"1");
+			}
+
+		}
+		
+		function ajaxedit1()
+		{
+			usingModel("Admin");
+			$admin = new Admin();
+			$admin->username=$this->control->getRequest("username");
+			
+			if(!$this->control->getRequest("identite"))
+			{
+				die("Vous devez donner l'identité de la société   ");
+			}
+			
+
+			else if(!$this->control->getRequest("but_visit"))
+			{
+				die("Vous devez donner le but du visit");
+			}
+			
+			else
+			{
+			
+			die((string)"1");
+			}
+
+
+		}
+
+		function doedit() 
+		{
+			
+			usingModel("Rendezvou");
+			usingClass("HTML");
+			
+			
+		
+		
+			$rendezvou = new Rendezvou();
+		  
+		 
+		   		$rendezvou->get($this->control->getRequest("id"));
+		   
+	
+		
+			$this->control->matchRequest($rendezvou, array("identite", "horaire", "but_visit", "soncas", "prix", "element_recuperer", "name_respensable", "telephone", "mail", "mensualite", "budget_communication", "tremplins", "pack_page", "a_recuperer", "note", "statut","status" ));
+			
+			$date1=explode("-",$_POST['date']);
+
+			 $rendezvou->dateadded =  $date1[2]."-".$date1[1]."-".$date1[0];
+
+		  $rendezvou->commercial_id =  $this->control->getRequest("commercial_id");
+			$rendezvou->save();
+			if($this->control->getRequest("status") == 6)
+			{
+				usingModel("Dossierssigne");
+				$dossierssigne = new Dossierssigne();
+				$dossierssigne->emptyDossiersszignes($this->control->getRequest("id"));
+				$dossierssigne->get(); 
+				$dossierssigne->commercial_id = $this->control->getRequest("commercial_id");
+				$dossierssigne->name = $this->control->getRequest("identite");
+				$dossierssigne->rdv_id = $this->control->getRequest("id");
+				$dossierssigne->save();
+				
+			}
+			//print $_SESSION['id_membre'].'-----'.$_GET['commercial_id'];exit;
+		
+	     //  Dispatcher::getPageUrl("manageproducts", )
+		// Dispatcher::sendTo("managesettings","action=edit&id=".$id."&saved=1");
+
+			
+			if(isset($_SESSION['uid']))
+			Dispatcher::sendTo1("manageproducts", "&action=listrend&id=".$this->control->getRequest("commercial_id"));
+			else
+			Dispatcher::sendTo1("managesettings", "action=edit&id=".$this->control->getRequest("id")."&saved=1");
+		}
+		
+		
+		
+		/**
+		 * Export users in csv
+		 *
+		 */
+		function export()
+		{
+			usingModel("User");
+			usingClass("IOStream");
+			$user = new User();
+			$users = $user->getExportArray();
+			$csv = array();
+			$csv[] = "No,Civilite,Nom,Prenom,Complement Nom,Email,Mot de passe,Adresse,Code postal,Ville,Pays,Date de naissance,Tel,GSM,Sports,Newsletter RAFTIM,Newsletter Partenaires";
+			foreach ($users as $useritem)
+			{
+				$csv[] = implode(",", $useritem); 
+			}
+			$csvstring = implode("\r\n", $csv);
+			IOStream::generateDownloadHeaders("exportclients.csv");
+			echo $csvstring;
+			die();
+		}
+		
+		
+		
+	}
+?>

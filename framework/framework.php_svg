@@ -1,0 +1,61 @@
+<?php
+/**
+ * miniframework
+ */
+session_start();
+ini_set('display_errors', 'On');
+//ob_start();
+// NACEF
+//if (!$surpress_headers)
+	header("Content-Type: text/html; charset=iso-8859-1");
+magic_quotes_runtime(0);
+if (preg_match('/^4.*/', phpversion()))
+{
+	define('PHP4', true);
+}
+else 
+{
+	define('PHP4', false);
+}
+//if (!PHP4)
+	//date_default_timezone_set("Europe/Bucharest");
+if (preg_match('/.*WIN.*/', PHP_OS)) {
+	define('C_TMP_DIR', getcwd().'/cache/')	;
+} else {
+	define('C_TMP_DIR', '/tmp/');
+}
+
+require_once("framework/config/config.inc.php");
+require_once("framework/config/modules.inc.php");
+require_once("framework/functions.inc.php");
+usingClass("Object");
+require_once('framework/thirdparty/smarty/Smarty.class.php');
+require_once('framework/cmcic_hmac.php');
+
+require_once(C_PATH_LIBS.'db.interface.php');
+//set_error_handler("FrameworkErrorHandler");
+
+usingClass("BaseController");
+usingClass("Registry");
+usingClass('View');
+usingClass("ControlVars");
+usingClass("Dispatcher");
+usingClass("Model");
+usingClass('DBFactory');
+usingClass("DbMysql");
+if (PHP4) {//php4 dosen't pass reference to objects by default
+	$registry =& Registry::getInstance();
+	$control =& ControlVars::getInstance();
+	
+} else {
+//var_dump("salut");exit;
+	$registry = Registry::getInstance();
+	$control = ControlVars::getInstance();
+}
+$registry->put("modules", $modules);
+$registry->put("payment_methods", $payment_methods);
+$registry->put("sports", $sports);
+$registry->put("formats", $formats);
+$registry->put("statuses", $statuses);
+
+?>

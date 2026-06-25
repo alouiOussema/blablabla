@@ -1,0 +1,52 @@
+/* Home Search Form */
+div#search fieldset#home label {font-size:1.2em;width:auto;margin:0;}
+div#search fieldset#home input {padding-top:0;}
+div#search fieldset#home span {color:white;font-weight:normal;padding-top:3px}
+div#search fieldset#home table {margin-left:20px}
+div#search fieldset#home table th,fieldset#home table th {text-align:left;padding-right:10px}
+div#search fieldset#home table tfoot td {padding-left:10px;font-size:0.9em}
+div#search fieldset#home table tfoot a {color:white}
+
+
+div#search fieldset#home1 label {font-size:1.2em;width:auto;margin:0;}
+div#search fieldset#home1 input {padding-top:0;}
+div#search fieldset#home1 span {color:white;font-weight:normal;padding-top:3px}
+div#search fieldset#home1 table {margin-left:0px;border-collapse: collapse;padding:0;width:100%}
+div#search fieldset#home1 table th,fieldset#home1 table th {text-align:left;padding-right:5px}
+div#search fieldset#home1 table tfoot td {padding-left:10px;font-size:0.9em}
+div#search fieldset#home1 table tfoot a {color:white}
+
+div#homesidebar {float:right;border:1px solid #AAAAAA;background-color:#EAEAEA;width:25%;margin:10px;text-align:center}
+
+
+table.item {width:280px;height:88px;margin-left:3px;;margin-right:2px;background-image:url(../../images/bg/bg_bk.gif);background-repeat:no-repeat;/*background-image:url(../../images/bg/bg_gray_4.gif)*/}
+
+table.item td {padding-left:2px;}
+table.item td.image {margin-top:1px;margin-bottom:1px;width:80px;height:80px;padding:2px;vertical-align:middle;text-align:center}
+table.item td.price {text-align:right;padding-right:5px}
+
+table.rental {width:100%;border-collapse: collapse;}
+table.rental td.image {padding:0;width:40px;height:40px;background-color:#fff5ba;vertical-align:middle;text-align:center;}
+table.rental td {padding-left:5px;}
+table.rental tr {background-color:#f5f3f3}
+table.rental td.price {text-align:right;padding-right:3px}
+table.rental td.separator {height:3px;background-color:white};
+
+table.post {width:380px;}
+table.post td {vertical-align:top;padding-left:2px}
+table.post td.image {background-color:#fff5ba;width:80px;height:80px;padding-right:3px;vertical-align:middle;text-align:center}
+table.post a.link {font-variant:small-caps;font-size:1.1em}
+
+div.colored_box {background-color:#fff5ba;border:1px solid #f1a45a;margin:5px}
+div.colored_box h2 {font-size:1.3em;font-weight:bold;color:#f07907;}
+
+table.home {vertical-align:top;width:582px;;margin:4px;margin-top:0;margin-bottom:0}
+table.home a.link {font-variant:small-caps;font-size:1.1em}
+table.home td#featured {width:215px;background-color:#cddeee;border:1px solid #CCCCCC;padding:0 0 0 5px;vertical-align:top}
+table.home div.image {background-color:#FFC;width:80px;height:80px;float:left;margin:5px}
+table.home td#flash {width:217px;background-color:#FFFFFF;border:none;padding:0 0 0 5px;vertical-align:top}
+
+table.testimonial td.separator {height:2px;background-color:white}
+table.testimonial b {font-size:0.9em}
+
+a#bookmark {float:right;position:relative;top:50px;margin:0px}

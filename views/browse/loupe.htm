@@ -1,0 +1,47 @@
+
+<script type="text/javascript"><!--
+var zoom, largeur, hauteur,carre;
+function reglages(){
+
+//-- Facteur de zoom ---
+zoom=3;
+//-- Taille de l'image initiale --
+largeur=200;
+hauteur=100;
+//-- taille du carré de la loupe EN PIXELS--
+carre=50;
+
+//------------------------------------------
+document.getElementById("initiale").width=largeur;
+document.getElementById("initiale").height=hauteur;
+document.getElementById("div1").style.width=carre;
+document.getElementById("div1").style.height=carre;
+document.getElementById("img1").height=zoom*hauteur;
+document.getElementById("img1").width=zoom*largeur;
+}
+function document_onmousemove(event) 
+{
+var ie = false; /*@cc_on ie = true; @*/
+if (ie) {
+        // x=event.x+document.body.scrollLeft;
+         //y=event.y+document.body.scrollTop;
+             }
+else    {
+x=event.pageX;
+         y=event.pageY;
+             }
+//document.getElementById("div1").style.left=x+(carre);
+//document.getElementById("div1").style.top=y+(carre);
+document.getElementById("img1").style.top=(-(y)*zoom)+(carre);
+document.getElementById("img1").style.left=(-(x)*zoom)+(carre);
+}
+//--></script>
+
+
+<img id=initiale src="dakine.jpg" style="position:absolute;top:0;left:0" width=200 onmousemove="document_onmousemove(event);" onLoad="reglages()">
+
+<div id="div1"
+     style="width:149px;height:50;overflow:hidden;position:absolute;top:133px;left:592px"><img id="img1" 
+     src="dakine.jpg" style="position:absolute" width=400></div>
+
+	

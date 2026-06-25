@@ -1,0 +1,1 @@
+<p>Merci pour votre commande. Elle serait trait&eacute; dans le meilleur temp possible</p>

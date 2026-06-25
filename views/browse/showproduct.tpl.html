@@ -1,0 +1,283 @@
+<script type="text/javascript">
+{literal}
+var attribut_values = new Array();
+{/literal}
+{foreach from=$imag_menu key=id item=image}
+attribut_values[{$image.id}] = '{$image.big}';
+{/foreach}
+{literal}
+function changeImage(value_id)
+{
+	$('bigimage').src = attribut_values[value_id];
+}
+
+function validate()
+{
+	return true;
+	if ($('quantity').value > {/literal}{$product->stock|default:'0'}{literal})
+	{
+		alert("Desole mais cette quantite n'est pas disponible");
+		return false;
+	}
+	return true;
+}
+
+
+   	
+	var displayWaitMessage=true;	// Display a please wait message while imag_menu are loading?
+  	
+   		
+	var activeImage = false;
+	var imageGalleryLeftPos = false;
+	var imageGalleryWidth = false;
+	var imageGalleryObj = false;
+	var maxGalleryXPos = false;
+	var slideSpeed = 0;
+	var imageGalleryCaptions = new Array();
+	function startSlide(e)
+	{
+		if(document.all)e = event;
+		var id = this.id;
+		this.getElementsByTagName('IMG')[0].src = 'images/' + this.id + '_over.png';	
+		if(this.id=='arrow_right'){
+			slideSpeedMultiply = Math.floor((e.clientX - this.offsetLeft) / 5);
+			slideSpeed = -1*slideSpeedMultiply;
+			slideSpeed = Math.max(-10,slideSpeed);
+		}else{			
+			slideSpeedMultiply = 10 - Math.floor((e.clientX - this.offsetLeft) / 5);
+			slideSpeed = 1*slideSpeedMultiply;
+			slideSpeed = Math.min(10,slideSpeed);
+			if(slideSpeed<0)slideSpeed=10;
+		}
+	}
+	
+	function releaseSlide()
+	{
+		var id = this.id;
+		this.getElementsByTagName('IMG')[0].src = 'images/' + this.id + '.png';
+		slideSpeed=0;
+	}
+		
+	function gallerySlide()
+	{
+		if(slideSpeed!=0){
+			var leftPos = imageGalleryObj.offsetLeft;
+			leftPos = leftPos/1 + slideSpeed;
+			if(leftPos>maxGalleryXPos){
+				leftPos = maxGalleryXPos;
+				slideSpeed = 0;
+				
+			}
+			if(leftPos<minGalleryXPos){
+				leftPos = minGalleryXPos;
+				slideSpeed=0;
+			}
+			
+			imageGalleryObj.style.left = leftPos + 'px';
+		}
+		setTimeout('gallerySlide()',20);
+		
+	}
+	
+	function showImage()
+	{
+		if(activeImage){
+			activeImage.style.filter = 'alpha(opacity=50)';	
+			activeImage.style.opacity = 0.5;
+		}	
+		this.style.filter = 'alpha(opacity=100)';
+		this.style.opacity = 1;	
+		activeImage = this;	
+	}
+	
+	function initSlideShow()
+	{
+		document.getElementById('arrow_left').onmousemove = startSlide;
+		document.getElementById('arrow_left').onmouseout = releaseSlide;
+		document.getElementById('arrow_right').onmousemove = startSlide;
+		document.getElementById('arrow_right').onmouseout = releaseSlide;
+		
+		imageGalleryObj = document.getElementById('theImages');
+		imageGalleryLeftPos = imageGalleryObj.offsetLeft;
+		imageGalleryWidth = document.getElementById('galleryContainer').offsetWidth - 80;
+		maxGalleryXPos = imageGalleryObj.offsetLeft; 
+		minGalleryXPos = imageGalleryWidth - document.getElementById('slideEnd').offsetLeft;
+		var slideshowImages = imageGalleryObj.getElementsByTagName('IMG');
+		for(var no=0;no<slideshowImages.length;no++){
+			slideshowImages[no].onmouseover = showImage;
+		}
+		
+		var divs = imageGalleryObj.getElementsByTagName('DIV');
+		for(var no=0;no<divs.length;no++){
+			if(divs[no].className=='imageCaption')imageGalleryCaptions[imageGalleryCaptions.length] = divs[no].innerHTML;
+		}
+		gallerySlide();
+	}
+	
+	function showPreview(imagePath,imageIndex){
+		var subImages = document.getElementById('previewPane').getElementsByTagName('IMG');
+		if(subImages.length==0){
+			var img = document.createElement('IMG');
+			document.getElementById('previewPane').appendChild(img);
+		}else img = subImages[0];
+		
+		
+		
+		img.onload = function() {  };
+		img.src = imagePath;
+		
+	}
+	function hideWaitMessageAndShowCaption(imageIndex)
+	{
+		document.getElementById('waitMessage').style.display='none';	
+		document.getElementById('largeImageCaption').innerHTML = imageGalleryCaptions[imageIndex];
+		document.getElementById('largeImageCaption').style.display='block';
+		
+	}
+	window.onload = initSlideShow;
+
+	
+	var zoom, largeur, hauteur,carre;
+function reglages(){
+
+//-- Facteur de zoom ---
+zoom=3;
+//-- Taille de l'image initiale --
+largeur=400;
+hauteur=200;
+//-- taille du carré de la loupe EN PIXELS--
+carre=100;
+
+//------------------------------------------
+document.getElementById("initiale").width=largeur;
+document.getElementById("initiale").height=hauteur;
+document.getElementById("div1").style.width=carre;
+document.getElementById("div1").style.height=carre;
+document.getElementById("img1").height=zoom*hauteur;
+document.getElementById("img1").width=zoom*largeur;
+}
+function document_onmousemove(event) 
+{
+var ie = false; /*@cc_on ie = true; @*/
+if (ie) {
+         x=event.x+document.body.scrollLeft;
+         y=event.y+document.body.scrollTop;
+             }
+else    {
+x=event.pageX;
+         y=event.pageY;
+             }
+document.getElementById("div1").style.left=x-(carre/2);
+document.getElementById("div1").style.top=y-(carre/2);
+document.getElementById("img1").style.top=(-(y)*zoom)+(carre/2);
+document.getElementById("img1").style.left=(-(x)*zoom)+(carre/2);
+}
+
+
+	
+	{/literal}
+	
+	
+	</script>
+<form action="action" method="post" onsubmit="return validate()">
+<input type="hidden" name="op" value="browse" />
+<input type="hidden" name="action" value="addtocart" />
+<input type="hidden" name="id" value="{$product->id}" />
+<input type="hidden" name="color" value="{$color_value}" />
+<input type="hidden" name="color_id" value="{$color_id}" />
+<input type="hidden" name="quantity" value="1" />
+<table width="774" border="0" cellpadding="5" cellspacing="0" style="margin-left: 6px;" >
+  <tr>
+    <td>{foreach from=$path item=category}
+<a href="{dispatcher->get_friendly_url type='category' id=$category->id}">{$category->name}</a> :
+{/foreach} &raquo; <span>{$product->name}</span></td>
+	</tr>
+</table>
+
+
+<table width="774" border="0" cellpadding="5" cellspacing="0" style="margin: 10px 0px 0px 6px;">
+  <tr>
+    <td colspan="2"><h1>{$product->name} {if $color}- {$color}{/if}</h1></td>
+    </tr>
+  <tr>
+    <td colspan="2">
+	<div class="detail_small"> {foreach from=$images key=id item=image} <img src="{$smarty.const.C_URL_THUMBS_SMALL}/{$image.picture}" title="{if $image.alt}{$image.alt}{else}{$product->name}{/if}" border="0" onMouseMove="showPreview('{$image.big}','1');return false" />{/foreach} </div>	  </td>
+    </tr>
+  <tr>
+    <td width="433" >
+	<div class="detail_big" >
+	
+	
+	 <div id="dhtmlgoodies_slideshow" >
+        <div id="previewPane" >
+		  <img id=initiale src="chien.jpg" style="position:absolute;top:0;left:0"  width=200>
+<div id="div1"
+     style="width:50;height:50;overflow:hidden;"><img id="img1" 
+     src="chien.jpg" style="width:50;height:50;overflow:hidden;position:absolute;top:0;left:0" width=200></div>
+      </div>
+	</div></td>
+    <td width="321" valign="top"><table border="0" cellspacing="0" cellpadding="6" style="border: #bbb solid 1px;">
+      <tr>
+        <td><h2>Couleur</h2></td>
+      </tr>
+      <tr>
+        <td><input type="submit" name="Submit2232" value="" title="Vert" class="couleur_vert" /><input type="submit" name="Submit2232" value="" title="Brun" class="couleur_brun" /><input type="submit" name="Submit2232" value="" title="Noir" class="couleur_noir" /></td>
+      </tr>
+      <tr>
+        <td><h2>Taille</h2></td>
+      </tr>
+      <tr>
+        <td><input type="submit" name="Submit22322" value="44" title="44" class="taille" /><input type="submit" name="Submit22322" value="46" title="46" class="taille" /></td>
+      </tr>
+      <tr>
+        <td>
+		
+		{$product->description}		  </td>
+      </tr>
+      <tr>
+        <td>{if $product->promoprice}<span style="text-decoration:line-through;">{$product->price} &euro;</span> <span>{$product->promoprice} &euro;</span>{else}<span>{$product->price} &euro;{/if}</span></td>
+      </tr>
+      <tr>
+        <td><input type="submit" name="Submit223" value="Ajouter au panier" title="Ajouter au panier" class="butt" style="width: 125px;" /></td>
+      </tr>
+    </table></td>
+  </tr>
+  <tr>
+    <td><span><strong>Deja vu</strong></span></td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><div id="deja_vu">
+	<table width="659">
+	<tr height="87">
+	<td width="100%" valign="top">
+	
+	
+        <div id="galleryContainer" style="background:url(../../images/bg_menu.PNG)">
+          <div id="arrow_left"><img src="images/arrow_left.png" /></div>
+          <div id="arrow_right"> <img src="images/arrow_right.png" /></div>
+          <div id="theImages" >
+            <!-- Thumbnails -->
+            {foreach from=$images key=id item=image}
+			
+			
+			<a href="#" onclick="showPreview('{$image.big}','1');return false">
+			
+			<img src="{$image.small}"  style=" margin: 1px;	padding: 0px;	border-style: solid;	border-color: #bbb;	border-width: 1px;	width: 87px;	height: 87px;"/> </a>
+			
+			{/foreach}
+            <!-- End thumbnails -->
+            <!-- Image captions -->
+            {foreach from=$images key=id item=image}
+            
+			<div class="imageCaption">&nbsp; &nbsp; &nbsp;</div>
+            {/foreach}
+            <!-- End image captions -->
+            <div id="slideEnd">&nbsp; &nbsp;</div>
+			</div>	</td>
+	</tr>
+	</table>	</td>
+    </tr>
+</table>
+
+</form>
